@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schlüssel-Tresor</title>
+<meta name="claude:search" content="Ein interaktiver Weihnachtstresor zum Überprüfen eines Codeworts aus einem Mathe-Rätsel für Klasse 9. Man gibt sechs Buchstaben in die Zahlenräder eines Tresors ein; Lämpchen zeigen, welche Buchstaben stimmen, und bei richtigem Codewort öffnet sich die Tresortür. Nächtliche Nordpol-Szene mit Schneefall, ähnlich einem Escape-Room-Schloss.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#0f2238;--sky2:#1c3a5a;--snow:#eef4fb;--red:#c8302a;--gold:#f0b429;--steel:#7d8b99;--ink:#eef4fb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,var(--sky2),var(--sky) 70%);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+.ground{position:fixed;left:0;right:0;bottom:0;height:70px;background:var(--snow);border-radius:50% 50% 0 0/40px 40px 0 0;z-index:0}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:28px 16px 110px;text-align:center}
+.top h1{font-size:clamp(32px,6vw,48px);color:#fff}
+.top p{margin:10px auto 0;max-width:560px;opacity:.9}
+</style>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="ground" aria-hidden="true"></div>
+<main>
+<header class="top">
+  <h1>Der Schlüssel-Tresor</h1>
+  <p>Wichtel Ole hat den Schlittenschlüssel weggesperrt. Gib die sechs Buchstaben aus deinen Rätseln ein und versuche, den Tresor zu öffnen!</p>
+</header>
+
+<style>
+.safe-wrap{margin:26px auto 0;max-width:560px}
+.safe{position:relative;perspective:1400px;background:linear-gradient(160deg,#5b6875,#3a4450);border-radius:22px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.15)}
+.inside{position:absolute;inset:18px;border-radius:14px;background:radial-gradient(circle at 50% 40%,#3b2a12,#1b130a);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;color:#fff3d6}
+.inside h2{font-size:clamp(26px,5vw,36px);color:var(--gold)}
+.inside p{margin:0;max-width:380px}
+.gifts{display:flex;gap:10px;align-items:flex-end}
+.door{position:relative;background:linear-gradient(160deg,#9aa7b4,#6b7885);border-radius:14px;padding:22px 18px 26px;transform-origin:left center;transition:transform 1.4s cubic-bezier(.6,.05,.3,1);box-shadow:inset 0 0 0 3px rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.35);z-index:2}
+.door.open{transform:rotateY(-105deg)}
+.door.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.plate{display:inline-block;background:#2b333c;color:var(--gold);font:600 14px Fredoka,sans-serif;padding:4px 14px;border-radius:6px;letter-spacing:.5px}
+.lamps,.wheels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
+.lamp{height:16px;width:16px;margin:0 auto;border-radius:50%;background:#39424b;box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
+.lamp.ok{background:#4cd964;box-shadow:0 0 12px #4cd964}
+.lamp.no{background:#ff4d4d;box-shadow:0 0 12px #ff4d4d}
+.wheel{display:flex;flex-direction:column;align-items:center;gap:4px}
+.wheel small{font-size:13px;color:#1f2830;font-weight:800}
+.wheel input{width:100%;max-width:64px;aspect-ratio:3/4;text-align:center;font:700 clamp(24px,6vw,36px) Fredoka,sans-serif;text-transform:uppercase;color:#fff;background:linear-gradient(#1f262d,#39434d 50%,#1f262d);border:3px solid #2b333c;border-radius:10px;caret-color:var(--gold)}
+.wheel input:focus{outline:3px solid var(--gold);outline-offset:2px}
+.knob{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:20px;flex-wrap:wrap}
+.dial{width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#dfe5eb 0 20%,#8592a0 22% 60%,#56626e 62%);box-shadow:0 4px 8px rgba(0,0,0,.4);transition:transform .8s}
+.dial.spin{transform:rotate(540deg)}
+button{font:700 18px Fredoka,sans-serif;min-height:48px;padding:0 24px;border-radius:12px;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#open{background:var(--red);color:#fff;box-shadow:0 4px 0 #8a1f1a}
+#open:active{transform:translateY(2px);box-shadow:0 2px 0 #8a1f1a}
+#reset{background:#2b333c;color:#fff}
+.msg{min-height:3.2em;margin:18px auto 0;max-width:520px;font-weight:600}
+.msg.good{color:#9ff0ae}.msg.bad{color:#ffd0cc}
+.count{font-size:14px;opacity:.75}
+</style>
+<section class="safe-wrap">
+  <div class="safe">
+    <div class="inside" aria-hidden="true" id="inside">
+      <div class="gifts">
+        <svg width="54" height="54" viewBox="0 0 50 50"><rect x="5" y="18" width="40" height="30" fill="#c8302a"/><rect x="2" y="12" width="46" height="9" fill="#e04a40"/><rect x="21" y="12" width="8" height="36" fill="#f0b429"/><path d="M25 12c-8-10-16-4-10 0zM25 12c8-10 16-4 10 0z" fill="#f0b429"/></svg>
+        <svg width="80" height="70" viewBox="0 0 80 50"><circle cx="18" cy="25" r="14" fill="none" stroke="#f0b429" stroke-width="7"/><rect x="30" y="21" width="44" height="8" rx="2" fill="#f0b429"/><rect x="58" y="29" width="6" height="10" fill="#f0b429"/><rect x="68" y="29" width="6" height="14" fill="#f0b429"/></svg>
+        <svg width="48" height="48" viewBox="0 0 50 50"><rect x="6" y="20" width="38" height="28" fill="#2e7d50"/><rect x="3" y="14" width="44" height="8" fill="#3c9a64"/><rect x="21" y="14" width="8" height="34" fill="#eef4fb"/></svg>
+      </div>
+      <h2>Der Tresor ist offen!</h2>
+      <p>Der Schlittenschlüssel ist frei. Die Rentiere scharren schon mit den Hufen – Weihnachten ist gerettet!</p>
+    </div>
+    <div class="door" id="door">
+      <span class="plate">CODE · 6 BUCHSTABEN</span>
+      <div class="lamps" id="lamps"></div>
+      <form class="wheels" id="wheels" autocomplete="off"></form>
+      <div class="knob">
+        <div class="dial" id="dial" aria-hidden="true"></div>
+        <button type="button" id="open">Öffnen</button>
+        <button type="button" id="reset">Neu</button>
+      </div>
+    </div>
+  </div>
+  <p class="msg" id="msg" role="status" aria-live="polite">Ein Lämpchen pro Buchstabe zeigt dir nach dem Öffnen-Versuch, ob er stimmt.</p>
+  <p class="count" id="count"></p>
+</section>
+</main>
+
+<script>
+{
+  const code = [78,84,88,77,86,81].map((c,i)=>String.fromCharCode(c-7-i));
+  const wheels = document.getElementById('wheels');
+  const lamps = document.getElementById('lamps');
+  const door = document.getElementById('door');
+  const msg = document.getElementById('msg');
+  const count = document.getElementById('count');
+  const dial = document.getElementById('dial');
+  let tries = 0, done = false;
+
+  wheels.innerHTML = code.map((_,i)=>`<label class="wheel"><small>Rätsel ${i+1}</small><input id="w${i}" maxlength="1" inputmode="text" aria-label="Buchstabe aus Rätsel ${i+1}"></label>`).join('');
+  lamps.innerHTML = code.map((_,i)=>`<div class="lamp" id="l${i}"></div>`).join('');
+  const inputs = [...wheels.querySelectorAll('input')];
+
+  inputs.forEach((inp,i)=>{
+    inp.addEventListener('input',()=>{
+      inp.value = inp.value.replace(/[^a-zäöü]/gi,'').slice(-1).toUpperCase();
+      document.getElementById('l'+i).className='lamp';
+      if(inp.value && inputs[i+1]) inputs[i+1].focus();
+    });
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Backspace' && !inp.value && inputs[i-1]) inputs[i-1].focus();
+      if(e.key==='ArrowLeft' && inputs[i-1]) inputs[i-1].focus();
+      if(e.key==='ArrowRight' && inputs[i+1]) inputs[i+1].focus();
+      if(e.key==='Enter'){e.preventDefault();tryOpen();}
+    });
+  });
+  wheels.addEventListener('submit',e=>{e.preventDefault();tryOpen();});
+
+  function tryOpen(){
+    if(done) return;
+    const guess = inputs.map(x=>x.value);
+    if(guess.some(g=>!g)){
+      msg.className='msg bad';
+      msg.textContent='Es fehlen noch Buchstaben. Trage für jedes Rätsel einen Buchstaben ein.';
+      inputs[guess.findIndex(g=>!g)].focus();
+      return;
+    }
+    tries++;
+    dial.classList.toggle('spin');
+    let right = 0;
+    guess.forEach((g,i)=>{
+      const ok = g===code[i];
+      if(ok) right++;
+      document.getElementById('l'+i).className='lamp '+(ok?'ok':'no');
+    });
+    count.textContent = 'Versuche: '+tries;
+    if(right===6){
+      done = true;
+      msg.className='msg good';
+      msg.textContent='Klick! Der Code stimmt – der Tresor öffnet sich.';
+      inputs.forEach(x=>x.disabled=true);
+      document.getElementById('open').disabled=true;
+      setTimeout(()=>door.classList.add('open'),600);
+    } else {
+      msg.className='msg bad';
+      const wrong = guess.map((g,i)=>g===code[i]?null:i+1).filter(Boolean);
+      msg.textContent = `${right} von 6 Buchstaben stimmen. Rechne Rätsel ${wrong.join(', ').replace(/, (\d+)$/,' und $1')} noch einmal nach.`;
+      door.classList.remove('shake'); void door.offsetWidth; door.classList.add('shake');
+    }
+  }
+  document.getElementById('open').addEventListener('click',tryOpen);
+  document.getElementById('reset').addEventListener('click',()=>{
+    done=false; tries=0; count.textContent='';
+    door.classList.remove('open');
+    document.getElementById('open').disabled=false;
+    inputs.forEach((x,i)=>{x.disabled=false;x.value='';document.getElementById('l'+i).className='lamp';});
+    msg.className='msg'; msg.textContent='Ein Lämpchen pro Buchstabe zeigt dir nach dem Öffnen-Versuch, ob er stimmt.';
+    inputs[0].focus();
+  });
+
+  const snow = document.getElementById('snow');
+  snow.innerHTML = Array.from({length:40},()=>{
+    const s=2+Math.random()*5;
+    return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*12}s"></i>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
